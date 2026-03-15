@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kita, dan Seisi Kota Yang Menolak Lupa - Prolog</title>
+    
+    <!-- Mengimpor Font Romantis dari Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
+
+    <style>
+        /* CSS Variabel untuk Tema Warna Senja/Jingga */
+        :root {
+            --bg-color-1: #1a0b1c;
+            --bg-color-2: #3a1528;
+            --bg-color-3: #5c2025;
+            --bg-color-4: #8a3626;
+            --text-main: #fcf0f0;
+            --text-accent: #ffb8b8;
+            --text-quote: #ffdaaa;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Lora', serif;
+            background-color: var(--bg-color-1);
+            color: var(--text-main);
+            overflow-x: hidden;
+            line-height: 1.8;
+        }
+
+        /* Latar Belakang Gradien Animasi */
+        .background-gradient {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -2;
+            background: linear-gradient(135deg, var(--bg-color-1), var(--bg-color-2), var(--bg-color-3), var(--bg-color-4));
+            background-size: 400% 400%;
+            animation: gradientMove 15s ease infinite;
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Canvas untuk Animasi Partikel/Kunang-kunang */
+        #particleCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Container Utama */
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 10vh 2rem 15vh 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Judul Novel */
+        h1 {
+            font-family: 'Playfair Display', serif;
+            text-align: center;
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            color: var(--text-accent);
+            margin-bottom: 4rem;
+            text-shadow: 0 0 20px rgba(255, 184, 184, 0.4);
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInTitle 2s ease forwards 0.5s;
+        }
+
+        @keyframes fadeInTitle {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Gaya Teks Paragraf */
+        .prologue-text {
+            font-size: clamp(1.1rem, 2vw, 1.3rem);
+            margin-bottom: 2.5rem;
+            text-align: justify;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94), 
+                        transform 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        /* Kelas yang ditambahkan via JS saat elemen masuk layar */
+        .prologue-text.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Kutipan Pembuka dan Penutup */
+        .quote {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            text-align: center;
+            font-size: clamp(1.4rem, 2.5vw, 1.8rem);
+            color: var(--text-quote);
+            margin: 4rem 0;
+            text-shadow: 0 0 15px rgba(255, 218, 170, 0.3);
+        }
+
+        .dialogue {
+            text-align: center;
+            font-style: italic;
+            color: var(--text-accent);
+            font-size: 1.4rem;
+            margin: 3rem 0;
+            padding: 2rem;
+            border-top: 1px solid rgba(255, 184, 184, 0.2);
+            border-bottom: 1px solid rgba(255, 184, 184, 0.2);
+        }
+
+        /* Musik Control */
+        .music-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 50px;
+            cursor: pointer;
+            backdrop-filter: blur(5px);
+            z-index: 100;
+            font-family: 'Lora', serif;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .music-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-2px);
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Elemen Audio Backsound -->
+    <audio id="bg-music" src="masa.mp3" preload="auto"></audio>
+    <button id="music-btn" class="music-btn">🎵 Putar Musik</button>
+
+    <!-- Elemen Latar Belakang -->
+    <div class="background-gradient"></div>
+    <canvas id="particleCanvas"></canvas>
+
+    <!-- Konten Utama -->
+    <div class="container">
+        <h1>Kita, dan Seisi Kota Yang Menolak Lupa</h1>
+
+        <p class="prologue-text quote" id="opening-quote">
+            "Kota ini punya ingatan yang terlalu baik, dan mulut yang terlalu kejam."
+        </p>
+
+        <p class="prologue-text">
+            Di mata orang-orang, Senja dan Jingga hanyalah dua manusia yang kebetulan sering berada di satu lingkaran pertemanan yang sama. Tidak ada yang tahu bahwa di balik sapaan canggung dan senyum formal itu, ada tatapan yang tertahan. Ada pesan-pesan singkat di tengah malam yang dihapus sebelum sempat dikirim. Ada rasa saling menjaga yang terlalu rapi untuk disebut sekadar kebetulan.
+        </p>
+
+        <p class="prologue-text">
+            Mereka berdua tahu, mereka saling jatuh. Sangat dalam.
+        </p>
+
+        <p class="prologue-text">
+            Namun, bagi Senja dan Jingga, meresmikan perasaan ibarat berjalan tanpa alas kaki di atas pecahan kaca. Masa lalu mereka terlalu bising. Jejak kegagalan cerita cinta Senja yang lama, dan luka masa lalu Jingga yang masih sering dijadikan bahan gosip murahan di meja-meja perkopian, membuat mereka membeku.
+        </p>
+
+        <p class="prologue-text">
+            Mereka hidup di tengah lingkungan di mana satu kedekatan baru bisa menjadi ribuan spekulasi dan fitnah. Tuduhan "merebut", "pelarian", atau "tidak tahu diri" sudah mengintai di depan mata jika mereka berani bergandengan tangan.
+        </p>
+
+        <p class="prologue-text dialogue">
+            "Kita nggak bisa membiarkan mereka bikin cerita karangan tentang kita lagi, kan?"
+        </p>
+
+        <p class="prologue-text">
+            Ketakutan itulah yang selalu menahan mereka di garis batas. Senja terlalu takut merusak ketenangan hidup Jingga yang baru saja pulih. Sebaliknya, Jingga terlalu takut jika kehadirannya hanya akan mengundang komentar miring yang merusak citra Senja.
+        </p>
+
+        <p class="prologue-text">
+            Jadi, mereka memilih diam. Memilih berpura-pura tidak peduli.
+        </p>
+
+        <p class="prologue-text">
+            Tapi, menyembunyikan cinta itu seperti menyembunyikan asap. Sekuat apa pun mereka menyangkal, tarikan di antara keduanya terlalu nyata. Pertanyaan terbesarnya kini bukanlah apakah mereka saling mencintai, melainkan—
+        </p>
+
+        <p class="prologue-text quote" style="margin-top: 5rem; font-size: clamp(1.5rem, 3vw, 2.2rem);">
+            Sampai kapan Senja dan Jingga sanggup membohongi diri sendiri, sebelum rasa rindu itu mengalahkan rasa takut mereka pada seisi kota?
+        </p>
+    </div>
+
+    <!-- Script JavaScript untuk Animasi dan Audio -->
+    <script>
+        // --- AUDIO CONTROLLER ---
+        const bgMusic = document.getElementById('bg-music');
+        const musicBtn = document.getElementById('music-btn');
+        let isPlaying = false;
+
+        function toggleMusic() {
+            if (isPlaying) {
+                bgMusic.pause();
+                musicBtn.innerHTML = '🎵 Putar Musik';
+            } else {
+                bgMusic.play();
+                musicBtn.innerHTML = '⏸️ Jeda Musik';
+            }
+            isPlaying = !isPlaying;
+        }
+
+        musicBtn.addEventListener('click', toggleMusic);
+
+        // Atasi kebijakan pemblokiran Autoplay browser
+        document.addEventListener("DOMContentLoaded", () => {
+            let playPromise = bgMusic.play();
+
+            if (playPromise !== undefined) {
+                playPromise.then(_ => {
+                    // Berhasil diputar otomatis
+                    isPlaying = true;
+                    musicBtn.innerHTML = '⏸️ Jeda Musik';
+                }).catch(error => {
+                    // Autoplay diblokir. Putar saat pengunjung berinteraksi dengan klik/sentuh layar pertama kali.
+                    const playOnInteraction = () => {
+                        if (!isPlaying) {
+                            bgMusic.play();
+                            isPlaying = true;
+                            musicBtn.innerHTML = '⏸️ Jeda Musik';
+                        }
+                        // Hapus event ini agar tidak menumpuk
+                        document.removeEventListener('click', playOnInteraction);
+                    };
+                    document.addEventListener('click', playOnInteraction);
+                });
+            }
+        });
+
+        // Event mengubah icon saat lagu selesai
+        bgMusic.addEventListener('ended', () => {
+            isPlaying = false;
+            musicBtn.innerHTML = '🎵 Putar Musik';
+        });
+
+        // --- ANIMASI MUNCUL SAAT SCROLL (SCROLL REVEAL) ---
+        document.addEventListener("DOMContentLoaded", () => {
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.15 // Persentase elemen terlihat sebelum animasi trigger
+            };
+
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        observer.unobserve(entry.target); // Hanya animasi sekali
+                    }
+                });
+            }, observerOptions);
+
+            const paragraphs = document.querySelectorAll('.prologue-text');
+            paragraphs.forEach(p => observer.observe(p));
+        });
+
+        // --- ANIMASI PARTIKEL (KUNANG-KUNANG / DEBU SENJA) ---
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let particlesArray = [];
+        let w, h;
+
+        function resizeCanvas() {
+            w = canvas.width = window.innerWidth;
+            h = canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * w;
+                this.y = Math.random() * h;
+                this.size = Math.random() * 2.5 + 0.5;
+                this.speedX = Math.random() * 1 - 0.5; // Kecepatan horizontal
+                this.speedY = Math.random() * 1.5 - 0.5; // Melayang perlahan ke atas/bawah
+                this.opacity = Math.random() * 0.5 + 0.1;
+                this.fadeSpeed = Math.random() * 0.005 + 0.001;
+                this.fadingIn = true;
+                
+                // Warna partikel jingga/emas
+                const colors = ['#ffcc80', '#ffab40', '#ff8a65', '#ffd54f'];
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y -= this.speedY; // Umumnya naik ke atas seperti bara/debu ringan
+
+                // Efek kerlip (Blinking)
+                if (this.fadingIn) {
+                    this.opacity += this.fadeSpeed;
+                    if (this.opacity >= 0.8) this.fadingIn = false;
+                } else {
+                    this.opacity -= this.fadeSpeed;
+                    if (this.opacity <= 0.1) this.fadingIn = true;
+                }
+
+                // Jika keluar layar, reset posisi ke bawah atau sisi lain
+                if (this.y < 0) {
+                    this.y = h;
+                    this.x = Math.random() * w;
+                }
+                if (this.x > w) this.x = 0;
+                if (this.x < 0) this.x = w;
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(${this.hexToRgb(this.color)}, ${this.opacity})`;
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = this.color;
+                ctx.fill();
+            }
+
+            hexToRgb(hex) {
+                let result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+                return result ? 
+                    `${parseInt(result[1], 16)}, ${parseInt(result[2], 16)}, ${parseInt(result[3], 16)}` 
+                    : '255, 255, 255';
+            }
+        }
+
+        function initParticles() {
+            particlesArray = [];
+            let numberOfParticles = (w * h) / 9000; // Menyesuaikan jumlah dengan ukuran layar
+            for (let i = 0; i < numberOfParticles; i++) {
+                particlesArray.push(new Particle());
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, w, h);
+            for (let i = 0; i < particlesArray.length; i++) {
+                particlesArray[i].update();
+                particlesArray[i].draw();
+            }
+            requestAnimationFrame(animateParticles);
+        }
+
+        initParticles();
+        animateParticles();
+    </script>
+</body>
+</html>
